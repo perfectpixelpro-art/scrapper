@@ -1,0 +1,83 @@
+/* ============================================================
+   DESIGN FOUNDATION — Design tokens
+   Single source of truth for typography, color, spacing,
+   radius, shadow and motion. Consume these variables only;
+   never hard-code raw values in components.
+   ============================================================ */
+
+:root {
+  /* ---- Typography: family ---- */
+  --font-family-primary: "Poppins";
+  --font-family-stack: "Poppins", system-ui, sans-serif;
+
+  /* ---- Typography: base ---- */
+  --font-size-base: 16px;
+  --font-weight-base: 400;
+  --font-line-height-base: normal;
+
+  /* ---- Typography: scale ---- */
+  --font-size-xs: 12.8px;
+  --font-size-sm: 13.12px;
+  --font-size-md: 13.33px;
+  --font-size-lg: 13.6px;
+  --font-size-xl: 14.08px;
+  --font-size-2xl: 14.4px;
+  --font-size-3xl: 16px;
+  --font-size-4xl: 16.8px;
+
+  /* ---- Typography: weights (common set) ---- */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* ---- Color: text ---- */
+  --color-text-primary: #0d0d0d;
+  --color-text-secondary: #ffffff;
+  --color-text-tertiary: #cfcfcf;
+  --color-text-inverse: #52525b;
+
+  /* ---- Color: surface ---- */
+  --color-surface-base: #000000;
+  --color-surface-strong: #e11d2a;
+
+  /* ---- Color: derived (extensions for real UI states) ---- */
+  --color-surface-raised: #121212;   /* card on top of base */
+  --color-surface-input: #1a1a1a;    /* field background */
+  --color-border-subtle: #2a2a2a;    /* hairline dividers/inputs */
+  --color-border-focus: #e11d2a;     /* focus ring = brand red */
+  --color-strong-hover: #c2141f;     /* red hover */
+  --color-danger: #e11d2a;
+  --color-text-muted: #8a8a8a;       /* placeholder / helper */
+
+  /* ---- Spacing (token scale) ---- */
+  --space-1: 2.4px;
+  --space-2: 3px;
+  --space-3: 4px;
+  --space-4: 4.8px;
+  --space-5: 7.2px;
+  --space-6: 9.6px;
+  --space-7: 10.4px;
+  --space-8: 11.2px;
+
+  /* ---- Spacing (layout extensions — page/card scale) ---- */
+  --space-9: 16px;
+  --space-10: 24px;
+  --space-11: 32px;
+  --space-12: 48px;
+
+  /* ---- Radius ---- */
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* ---- Shadow (extensions) ---- */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-focus: 0 0 0 3px rgba(225, 29, 42, 0.35);
+
+  /* ---- Motion ---- */
+  --motion-duration-instant: 150ms;
+  --motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}

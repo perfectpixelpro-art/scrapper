@@ -1,0 +1,189 @@
+/* ============================================================
+   LOGIN PAGE
+   Consumes design tokens only. Dark surface, red brand accent.
+   ============================================================ */
+
+.login {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-10);
+  background:
+    radial-gradient(
+      1200px 600px at 50% -10%,
+      rgba(225, 29, 42, 0.12),
+      transparent 60%
+    ),
+    var(--color-surface-base);
+}
+
+.login__card {
+  width: 100%;
+  max-width: 400px;
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-12) var(--space-11) var(--space-11);
+}
+
+/* ---- Brand / header ---- */
+.login__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  margin-bottom: var(--space-11);
+}
+
+.login__logo {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-strong);
+  display: grid;
+  place-items: center;
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-4xl);
+}
+
+.login__brand-name {
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+  letter-spacing: 0.2px;
+}
+
+.login__title {
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-3);
+}
+
+.login__subtitle {
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-11);
+}
+
+/* ---- Form ---- */
+.login__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-9);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.field__label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-tertiary);
+}
+
+.field__input {
+  width: 100%;
+  padding: var(--space-9) var(--space-9);
+  background-color: var(--color-surface-input);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-lg);
+  transition: border-color var(--motion-duration-instant) var(--motion-ease),
+    box-shadow var(--motion-duration-instant) var(--motion-ease);
+}
+
+.field__input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.field__input:focus {
+  outline: none;
+  border-color: var(--color-border-focus);
+  box-shadow: var(--shadow-focus);
+}
+
+/* ---- Row: remember + forgot ---- */
+.login__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.login__remember {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+}
+
+.login__remember input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--color-surface-strong);
+  cursor: pointer;
+}
+
+.login__forgot {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-tertiary);
+  transition: color var(--motion-duration-instant) var(--motion-ease);
+}
+
+.login__forgot:hover {
+  color: var(--color-text-secondary);
+}
+
+/* ---- Submit ---- */
+.login__submit {
+  width: 100%;
+  padding: var(--space-9);
+  margin-top: var(--space-3);
+  background-color: var(--color-surface-strong);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  border-radius: var(--radius-md);
+  transition: background-color var(--motion-duration-instant) var(--motion-ease),
+    transform var(--motion-duration-instant) var(--motion-ease);
+}
+
+.login__submit:hover {
+  background-color: var(--color-strong-hover);
+}
+
+.login__submit:active {
+  transform: translateY(1px);
+}
+
+.login__error {
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+  min-height: 1em;
+}
+
+/* ---- Footer ---- */
+.login__footer {
+  margin-top: var(--space-11);
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.login__footer a {
+  color: var(--color-text-tertiary);
+  font-weight: var(--font-weight-medium);
+}
+
+.login__footer a:hover {
+  color: var(--color-text-secondary);
+}
