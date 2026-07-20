@@ -6,6 +6,7 @@ import authRoutes from "./routes/auth.js";
 import leadRoutes from "./routes/leads.js";
 import jobRoutes from "./routes/jobs.js";
 import sendRoutes from "./routes/send.js";
+import scrapeRoutes from "./routes/scrape.js";
 import { notFound, errorHandler } from "./middleware/error.js";
 
 export function createApp() {
@@ -26,6 +27,7 @@ export function createApp() {
   app.use("/api/leads", leadRoutes);
   app.use("/api/jobs", jobRoutes);
   app.use("/api/send", sendRoutes);
+  app.use("/api/scrape", scrapeRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

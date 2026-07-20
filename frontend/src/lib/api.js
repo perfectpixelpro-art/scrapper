@@ -66,4 +66,9 @@ export const api = {
   // ---- send ----
   sendToLead: (payload) => request("/api/send", { method: "POST", body: payload }),
   listEvents: (leadId) => request("/api/send/events", { params: { leadId } }),
+
+  // ---- scrape ----
+  scrapeConfig: () => request("/api/scrape/config"),
+  createScrape: (payload) => request("/api/scrape", { method: "POST", body: payload }),
+  listScrapes: () => request("/api/scrape"),
 };
