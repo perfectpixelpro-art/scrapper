@@ -1,16 +1,49 @@
-// Phase 6 — Verification. UI-only until worker:verify (syntax → MX → SMTP).
-const SEED_RESULTS = [
-  { id: 1, email: "ava@northloop.io", syntax: "pass", mx: "pass", smtp: "pass", result: "valid" },
-  { id: 2, email: "m.reid@brightforge.com", syntax: "pass", mx: "pass", smtp: "unknown", result: "risky" },
-  { id: 3, email: "info@driftmarketing.co", syntax: "pass", mx: "pass", smtp: "pass", result: "valid" },
-  { id: 4, email: "hello@@bad.com", syntax: "fail", mx: "—", smtp: "—", result: "invalid" },
-  { id: 5, email: "sales@nomxdomain.xyz", syntax: "pass", mx: "fail", smtp: "—", result: "invalid" },
-];
+import { useEffect, useState } from "react";
+import { api } from "../../lib/api";
 
-const CHECK_TONE = { pass: "hot", fail: "hot", unknown: "medium", "—": "cold" };
-const RESULT_TONE = { valid: "hot", risky: "medium", invalid: "cold" };
+// Pass = green, Unknown/Risky = yellow, Fail = red.
+const CHECK_TONE = { pass: "green", fail: "red", unknown: "yellow" };
 
 export default function Verification() {
+  const [stats, setStats] = useState({ checked: 0, valid: 0, risky: 0, invalid: 0 });
+  const [results, setResults] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+
+  async function load() {
+    try {
+      const [s, r] = await Promise.all([api.verifyStats(), api.verifyResults()]);
+      setStats(s);
+      setResults(r.items);
+    } catch {
+      /* ignore transient */
+    }
+  }
+
+  useEffect(() => {
+    load();
+    const t = setInterval(load, 3000); // poll while jobs process
+    return () => clearInterval(t);
+  }, []);
+
+  async function runBatch() {
+    setBusy(true);
+    setMsg("");
+    try {
+      const res = await api.verifyBatch();
+      setMsg(
+        res.queued === 0
+          ? "No unverified leads to check."
+          : `Queued ${res.queued} leads for verification…`
+      );
+      await load();
+    } catch (err) {
+      setMsg(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <>
       <header className="crm__header">
@@ -21,17 +54,20 @@ export default function Verification() {
           </p>
         </div>
         <div className="crm__actions">
-          <button className="btn btn--ghost">Import list</button>
-          <button className="btn btn--primary">Verify batch</button>
+          <button className="btn btn--primary" onClick={runBatch} disabled={busy}>
+            {busy ? "Queuing…" : "Verify all unverified"}
+          </button>
         </div>
       </header>
 
       <section className="crm__stats">
-        <Stat label="Checked" value="1,204" />
-        <Stat label="Valid" value="931" tone="hot" />
-        <Stat label="Risky" value="152" tone="medium" />
-        <Stat label="Invalid" value="121" tone="cold" />
+        <Stat label="Checked" value={stats.checked} />
+        <Stat label="Valid" value={stats.valid} tone="green" />
+        <Stat label="Risky" value={stats.risky} tone="yellow" />
+        <Stat label="Invalid" value={stats.invalid} tone="red" />
       </section>
+
+      {msg && <p className="import__hint">{msg}</p>}
 
       <section className="crm__table-wrap">
         <table className="crm__table">
@@ -45,19 +81,24 @@ export default function Verification() {
             </tr>
           </thead>
           <tbody>
-            {SEED_RESULTS.map((r) => (
+            {results.map((r) => (
               <tr key={r.id}>
                 <td className="crm__cell-name">{r.email}</td>
                 <td><Check v={r.syntax} /></td>
                 <td><Check v={r.mx} /></td>
                 <td><Check v={r.smtp} /></td>
                 <td>
-                  <span className={`tag tag--${RESULT_TONE[r.result]}`}>{r.result}</span>
+                  <span className={`tag tag--${r.result}`}>{r.result}</span>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        {results.length === 0 && (
+          <div className="crm__empty">
+            No verifications yet. Add leads, then “Verify all unverified”.
+          </div>
+        )}
       </section>
     </>
   );

@@ -1,63 +1,120 @@
-// Phase 5 — Campaigns. UI-only until `campaigns` collection + worker:scheduler.
-const SEED_CAMPAIGNS = [
-  { id: 1, name: "Q3 Agency Outreach", status: "active", steps: 4, leads: 128, sent: 96, opened: 41, clicked: 12, bounced: 3 },
-  { id: 2, name: "Med-Spa Cold Sequence", status: "active", steps: 3, leads: 74, sent: 74, opened: 33, clicked: 9, bounced: 2 },
-  { id: 3, name: "Restaurant Follow-ups", status: "paused", steps: 5, leads: 210, sent: 40, opened: 15, clicked: 4, bounced: 1 },
-  { id: 4, name: "SaaS Founders — Warm", status: "draft", steps: 2, leads: 0, sent: 0, opened: 0, clicked: 0, bounced: 0 },
-];
+import { useEffect, useState } from "react";
+import { api } from "../../lib/api";
+import CampaignModal from "./CampaignModal";
 
-const STATUS_TONE = { active: "hot", paused: "medium", draft: "cold" };
+const STATUS_TONE = { active: "hot", paused: "medium", draft: "cold", done: "cold" };
 
-function rate(part, whole) {
+function pct(part, whole) {
   if (!whole) return "—";
   return `${Math.round((part / whole) * 100)}%`;
 }
 
 export default function Campaigns() {
+  const [items, setItems] = useState([]);
+  const [showNew, setShowNew] = useState(false);
+  const [msg, setMsg] = useState("");
+
+  async function load() {
+    try {
+      const res = await api.listCampaigns();
+      setItems(res.items);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  useEffect(() => {
+    load();
+    const t = setInterval(load, 4000);
+    return () => clearInterval(t);
+  }, []);
+
+  async function launch(id) {
+    setMsg("");
+    try {
+      const res = await api.launchCampaign(id);
+      setMsg(`Launched — enrolled ${res.enrolled} leads.`);
+      await load();
+    } catch (err) {
+      setMsg(err.message);
+    }
+  }
+  async function pause(id) {
+    await api.pauseCampaign(id).catch(() => {});
+    await load();
+  }
+  async function remove(id) {
+    await api.deleteCampaign(id).catch(() => {});
+    await load();
+  }
+
+  const activeCount = items.filter((c) => c.status === "active").length;
+  const totalSent = items.reduce((n, c) => n + (c.stats?.sent || 0), 0);
+  const totalOpen = items.reduce((n, c) => n + (c.stats?.open || 0), 0);
+  const totalClick = items.reduce((n, c) => n + (c.stats?.click || 0), 0);
+
   return (
     <>
       <header className="crm__header">
         <div>
           <h1 className="crm__title">Campaigns</h1>
           <p className="crm__subtitle">
-            Build sequences, personalize steps and track open / click / bounce.
+            Build sequences, enroll leads, and track open / click / bounce.
           </p>
         </div>
         <div className="crm__actions">
-          <button className="btn btn--primary">+ New campaign</button>
+          <button className="btn btn--primary" onClick={() => setShowNew(true)}>
+            + New campaign
+          </button>
         </div>
       </header>
 
       <section className="crm__stats">
-        <Stat label="Active" value="2" tone="hot" />
-        <Stat label="Emails sent" value="210" />
-        <Stat label="Avg. open rate" value="42%" tone="medium" />
-        <Stat label="Avg. click rate" value="12%" tone="cold" />
+        <Stat label="Active" value={activeCount} tone="hot" />
+        <Stat label="Emails sent" value={totalSent} />
+        <Stat label="Open rate" value={pct(totalOpen, totalSent)} tone="medium" />
+        <Stat label="Click rate" value={pct(totalClick, totalSent)} tone="cold" />
       </section>
 
+      {msg && <p className="import__hint">{msg}</p>}
+
       <section className="cards">
-        {SEED_CAMPAIGNS.map((c) => (
+        {items.map((c) => (
           <div key={c.id} className="card">
             <div className="card__head">
               <h3 className="card__title">{c.name}</h3>
               <span className={`tag tag--${STATUS_TONE[c.status]}`}>{c.status}</span>
             </div>
             <p className="card__meta">
-              {c.steps}-step sequence · {c.leads} leads · rate-limited ~50/hr
+              {c.steps.length}-step · audience: {c.targetTag} · {c.enrolled} enrolled
+              {c.activeEnrollments ? ` (${c.activeEnrollments} active)` : ""} · {c.rateLimitPerHour}/hr
             </p>
             <div className="metrics">
-              <Metric label="Sent" value={c.sent} />
-              <Metric label="Opened" value={rate(c.opened, c.sent)} />
-              <Metric label="Clicked" value={rate(c.clicked, c.sent)} />
-              <Metric label="Bounced" value={rate(c.bounced, c.sent)} />
+              <Metric label="Sent" value={c.stats?.sent || 0} />
+              <Metric label="Opened" value={pct(c.stats?.open, c.stats?.sent)} />
+              <Metric label="Clicked" value={pct(c.stats?.click, c.stats?.sent)} />
+              <Metric label="Bounced" value={pct(c.stats?.bounce, c.stats?.sent)} />
             </div>
             <div className="card__actions">
-              <button className="btn btn--ghost">Edit</button>
-              <button className="btn btn--ghost">Report</button>
+              {c.status === "active" ? (
+                <button className="btn btn--ghost" onClick={() => pause(c.id)}>Pause</button>
+              ) : (
+                <button className="btn btn--primary" onClick={() => launch(c.id)}>
+                  {c.status === "paused" ? "Resume" : "Launch"}
+                </button>
+              )}
+              <button className="btn btn--ghost" onClick={() => remove(c.id)}>Delete</button>
             </div>
           </div>
         ))}
+        {items.length === 0 && (
+          <div className="crm__empty">No campaigns yet. Create your first sequence.</div>
+        )}
       </section>
+
+      {showNew && (
+        <CampaignModal onClose={() => setShowNew(false)} onSaved={load} />
+      )}
     </>
   );
 }

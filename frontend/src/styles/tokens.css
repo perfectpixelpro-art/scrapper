@@ -48,6 +48,8 @@
   --color-border-focus: #e11d2a;     /* focus ring = brand red */
   --color-strong-hover: #c2141f;     /* red hover */
   --color-danger: #e11d2a;
+  --color-success: #22c55e;      /* pass / valid */
+  --color-warning: #f2b807;      /* risky / unknown */
   --color-text-muted: #8a8a8a;       /* placeholder / helper */
 
   /* ---- Spacing (token scale) ---- */

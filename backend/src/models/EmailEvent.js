@@ -6,6 +6,7 @@ const emailEventSchema = new mongoose.Schema(
   {
     owner: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
     lead: { type: mongoose.Schema.Types.ObjectId, ref: "Lead", index: true },
+    campaign: { type: mongoose.Schema.Types.ObjectId, ref: "Campaign", index: true },
     type: {
       type: String,
       enum: ["sent", "delivered", "open", "click", "bounce", "complaint", "failed"],

@@ -23,10 +23,39 @@ const EMAIL_BLOCKLIST = [
   ".js",
 ];
 
+// Common TLDs — used to trim garbage when page text concatenates a word onto
+// an email (e.g. "...@site.comaffordable" → "...@site.com").
+const KNOWN_TLDS = [
+  "com", "net", "org", "io", "co", "in", "ai", "us", "uk", "ca", "au", "info",
+  "biz", "me", "app", "dev", "edu", "gov", "xyz", "online", "store", "tech",
+  "studio", "agency", "shop", "email", "live", "marketing", "digital", "media",
+  "design", "group", "world", "site", "team", "company", "solutions",
+];
+
+function trimTld(domain) {
+  const segs = domain.split(".");
+  const last = segs[segs.length - 1];
+  // Longest known TLD that the last segment starts with.
+  let best = "";
+  for (const tld of KNOWN_TLDS) {
+    if (last.startsWith(tld) && tld.length > best.length) best = tld;
+  }
+  if (best && best.length < last.length) {
+    segs[segs.length - 1] = best;
+    return segs.join(".");
+  }
+  return domain;
+}
+
 function cleanEmail(raw) {
-  const e = raw.trim().toLowerCase().replace(/^mailto:/, "").split("?")[0];
+  let e = raw.trim().toLowerCase().replace(/^mailto:/, "").split("?")[0];
   if (!e.includes("@")) return null;
   if (EMAIL_BLOCKLIST.some((b) => e.includes(b))) return null;
+  // Trim any word accidentally glued onto the TLD in page text.
+  const at = e.lastIndexOf("@");
+  const local = e.slice(0, at);
+  const domain = trimTld(e.slice(at + 1));
+  e = `${local}@${domain}`;
   return e;
 }
 

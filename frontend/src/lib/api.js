@@ -71,4 +71,17 @@ export const api = {
   scrapeConfig: () => request("/api/scrape/config"),
   createScrape: (payload) => request("/api/scrape", { method: "POST", body: payload }),
   listScrapes: () => request("/api/scrape"),
+
+  // ---- verify ----
+  verifyBatch: () => request("/api/verify/batch", { method: "POST" }),
+  verifyStats: () => request("/api/verify/stats"),
+  verifyResults: () => request("/api/verify/results"),
+
+  // ---- campaigns ----
+  listCampaigns: () => request("/api/campaigns"),
+  createCampaign: (payload) => request("/api/campaigns", { method: "POST", body: payload }),
+  updateCampaign: (id, payload) => request(`/api/campaigns/${id}`, { method: "PATCH", body: payload }),
+  launchCampaign: (id) => request(`/api/campaigns/${id}/launch`, { method: "POST" }),
+  pauseCampaign: (id) => request(`/api/campaigns/${id}/pause`, { method: "POST" }),
+  deleteCampaign: (id) => request(`/api/campaigns/${id}`, { method: "DELETE" }),
 };

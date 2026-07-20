@@ -2,28 +2,35 @@ import { bootstrap } from "./bootstrap.js";
 import { startWorker } from "./shared.js";
 import { QUEUE_NAMES } from "../queue/queues.js";
 import { Lead } from "../models/Lead.js";
+import { VerificationResult } from "../models/VerificationResult.js";
+import { verifyEmail } from "../verify/verifyEmail.js";
 
-// worker:verify — consumes `verify` jobs. Phase 6 will implement the real
-// syntax → MX → SMTP handshake. For now it does syntax + a simulated result.
+// worker:verify — consumes `verify` jobs. Runs syntax → MX → SMTP,
+// stores a VerificationResult, and reflects the verdict on the lead.
 //
-// Job data shape: { leadId, email }
-const SYNTAX_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
+// Job data shape: { owner, leadId, email }
 async function processVerify(job) {
-  const { leadId, email } = job.data;
+  const { owner, leadId, email } = job.data;
   console.log(`[verify] job ${job.id} → ${email}`);
 
-  let result = "invalid";
-  if (SYNTAX_RE.test(email || "")) {
-    // TODO (Phase 6): MX lookup + SMTP RCPT probe here.
-    result = "valid";
-  }
+  const checks = await verifyEmail(email);
+
+  await VerificationResult.create({
+    owner,
+    lead: leadId || undefined,
+    email: checks.email,
+    syntax: checks.syntax,
+    mx: checks.mx,
+    smtp: checks.smtp,
+    result: checks.result,
+  });
 
   if (leadId) {
-    await Lead.findByIdAndUpdate(leadId, { $set: { verification: result } });
+    await Lead.findByIdAndUpdate(leadId, { $set: { verification: checks.result } });
   }
-  return { email, result };
+
+  return checks;
 }
 
 await bootstrap();
-startWorker(QUEUE_NAMES.verify, processVerify, { concurrency: 10 });
+startWorker(QUEUE_NAMES.verify, processVerify, { concurrency: 5 });
