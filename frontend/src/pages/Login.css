@@ -40,12 +40,8 @@
   width: 34px;
   height: 34px;
   border-radius: var(--radius-sm);
-  background-color: var(--color-surface-strong);
-  display: grid;
-  place-items: center;
-  color: var(--color-text-secondary);
-  font-weight: var(--font-weight-bold);
-  font-size: var(--font-size-4xl);
+  object-fit: cover;
+  display: block;
 }
 
 .login__brand-name {

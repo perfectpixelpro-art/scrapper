@@ -53,3 +53,11 @@ a {
   outline: none;
   box-shadow: var(--shadow-focus);
 }
+
+.app-boot {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lg);
+}
