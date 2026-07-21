@@ -65,12 +65,12 @@
 
 .crm__nav-item--active {
   background-color: var(--color-surface-strong);
-  color: var(--color-text-secondary);
+  color: var(--color-text-on-strong);
 }
 
 .crm__nav-item--active:hover {
   background-color: var(--color-strong-hover);
-  color: var(--color-text-secondary);
+  color: var(--color-text-on-strong);
 }
 
 .crm__user {
@@ -160,7 +160,7 @@
 
 .btn--primary {
   background-color: var(--color-surface-strong);
-  color: var(--color-text-secondary);
+  color: var(--color-text-on-strong);
 }
 
 .btn--primary:hover {
@@ -271,7 +271,7 @@
 .pill--active {
   background-color: var(--color-surface-strong);
   border-color: var(--color-surface-strong);
-  color: var(--color-text-secondary);
+  color: var(--color-text-on-strong);
 }
 
 /* ---- Table ---- */
@@ -279,7 +279,8 @@
   background-color: var(--color-surface-raised);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-lg);
-  overflow: hidden;
+  /* Scroll rather than clip — otherwise wide rows hide the action buttons. */
+  overflow-x: auto;
 }
 
 .crm__table {
@@ -326,11 +327,21 @@
 }
 
 .crm__cell-name {
+  max-width: 240px;
   color: var(--color-text-secondary);
   font-weight: var(--font-weight-medium);
 }
 
 .crm__cell-muted { color: var(--color-text-muted); }
+
+/* Long emails and tracking-parameter URLs must not stretch the table. */
+.crm__cell-trunc {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.crm__row-clickable { cursor: pointer; }
 
 /* ---- Tag badges ---- */
 .tag {
@@ -344,29 +355,29 @@
 
 .tag--hot {
   background-color: rgba(225, 29, 42, 0.15);
-  color: #ff6b73;
+  color: #b3121e;
 }
 .tag--medium {
   background-color: rgba(242, 184, 7, 0.15);
-  color: #f2b807;
+  color: #8a6400;
 }
 .tag--cold {
   background-color: rgba(59, 130, 246, 0.15);
-  color: #6ea8ff;
+  color: #1d5fd0;
 }
 
 /* Semantic verification result badges */
 .tag--valid {
   background-color: rgba(34, 197, 94, 0.15);
-  color: #4ade80;
+  color: #15803d;
 }
 .tag--risky {
   background-color: rgba(242, 184, 7, 0.15);
-  color: #f2b807;
+  color: #8a6400;
 }
 .tag--invalid {
   background-color: rgba(225, 29, 42, 0.15);
-  color: #ff6b73;
+  color: #b3121e;
 }
 
 /* ---- Progress ---- */
@@ -499,6 +510,10 @@
 .modal__card {
   width: 100%;
   max-width: 440px;
+  /* Never taller than the viewport — long forms scroll inside the card. */
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background-color: var(--color-surface-raised);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-lg);
@@ -828,24 +843,6 @@
 
 /* ---- Lead activity timeline ---- */
 
-.crm__cell-link {
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  transition: color var(--motion-duration-instant) var(--motion-ease);
-}
-
-.crm__cell-link:hover {
-  color: var(--color-border-focus);
-  text-decoration: underline;
-}
-
-.timeline__lead {
-  margin-top: var(--space-3);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
 .timeline__summary {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -950,4 +947,76 @@
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   overflow-wrap: anywhere;
+}
+
+/* ---- Lead detail popup ---- */
+
+.lead__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+
+.lead__badges {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.lead__status {
+  padding: var(--space-2) var(--space-6);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 999px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+
+.lead__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-9) var(--space-10);
+  padding-bottom: var(--space-10);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.lead__row { min-width: 0; }
+
+.lead__label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.lead__value {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-lg);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.lead__link {
+  color: var(--color-border-focus);
+  text-decoration: none;
+}
+
+.lead__link:hover { text-decoration: underline; }
+
+.lead__muted { color: var(--color-text-muted); }
+
+.lead__section-title {
+  margin: var(--space-10) 0 var(--space-8);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--color-text-muted);
+}
+
+/* The summary strip sits inside the popup, so drop its standalone borders. */
+.timeline__summary {
+  border-top: none;
+  padding-top: 0;
+  margin-bottom: 0;
 }

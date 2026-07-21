@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "../../lib/api";
 import ImportModal from "./ImportModal";
 import ComposeModal from "./ComposeModal";
-import ActivityModal from "./ActivityModal";
+import LeadModal from "./LeadModal";
 
 const TAG_FILTERS = ["all", "hot", "medium", "cold"];
 const EMPTY_FORM = { name: "", email: "", phone: "", website: "", tag: "cold" };
@@ -21,7 +21,7 @@ export default function Leads() {
   const [showAdd, setShowAdd] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [composeLead, setComposeLead] = useState(null);
-  const [activityLead, setActivityLead] = useState(null);
+  const [detailLead, setDetailLead] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -181,8 +181,15 @@ export default function Leads() {
           </thead>
           <tbody>
             {leads.map((l) => (
-              <tr key={l.id} className={selected.has(l.id) ? "is-selected" : ""}>
-                <td className="crm__col-check">
+              <tr
+                key={l.id}
+                className={
+                  "crm__row-clickable" + (selected.has(l.id) ? " is-selected" : "")
+                }
+                onClick={() => setDetailLead(l)}
+              >
+                {/* Selecting must not open the detail popup. */}
+                <td className="crm__col-check" onClick={(e) => e.stopPropagation()}>
                   <input
                     type="checkbox"
                     checked={selected.has(l.id)}
@@ -190,18 +197,16 @@ export default function Leads() {
                     aria-label={`Select ${l.name}`}
                   />
                 </td>
-                <td className="crm__cell-name">
-                  <button
-                    className="crm__cell-link"
-                    onClick={() => setActivityLead(l)}
-                    title="View activity"
-                  >
-                    {l.name}
-                  </button>
+                <td className="crm__cell-name crm__cell-trunc" title={l.name}>
+                  {l.name}
                 </td>
-                <td className="crm__cell-muted">{l.email}</td>
+                <td className="crm__cell-muted crm__cell-trunc" title={l.email}>
+                  {l.email}
+                </td>
                 <td className="crm__cell-muted">{l.phone || "—"}</td>
-                <td className="crm__cell-muted">{l.website || "—"}</td>
+                <td className="crm__cell-muted crm__cell-trunc" title={l.website}>
+                  {l.website || "—"}
+                </td>
                 <td>
                   <span className={`tag tag--${l.tag}`}>{l.tag}</span>
                 </td>
@@ -219,7 +224,8 @@ export default function Leads() {
                     {l.sent}/{l.total}
                   </span>
                 </td>
-                <td>
+                {/* Row actions act on their own, not the detail popup. */}
+                <td onClick={(e) => e.stopPropagation()}>
                   <div className="crm__row-actions">
                     <button
                       className="crm__row-send"
@@ -276,10 +282,11 @@ export default function Leads() {
         />
       )}
 
-      {activityLead && (
-        <ActivityModal
-          lead={activityLead}
-          onClose={() => setActivityLead(null)}
+      {detailLead && (
+        <LeadModal
+          lead={detailLead}
+          onClose={() => setDetailLead(null)}
+          onSend={setComposeLead}
         />
       )}
 
