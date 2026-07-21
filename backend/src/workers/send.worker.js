@@ -5,6 +5,7 @@ import { Lead } from "../models/Lead.js";
 import { EmailEvent } from "../models/EmailEvent.js";
 import { Suppression } from "../models/Suppression.js";
 import { sendEmail } from "../mail/send.js";
+import { renderTemplate, varsFromLead } from "../mail/personalize.js";
 
 // worker:send — consumes `send` jobs and sends via Nodemailer → Amazon SES.
 //
@@ -22,14 +23,27 @@ async function processSend(job) {
     return { skipped: true, reason: suppressed.reason };
   }
 
-  const { messageId } = await sendEmail({ to, subject, html, leadId, owner, campaignId });
+  // Personalize {{tags}} in the subject and body from the lead's data.
+  const lead = leadId ? await Lead.findById(leadId) : null;
+  const vars = varsFromLead(lead);
+  const finalSubject = renderTemplate(subject, vars);
+  const finalHtml = renderTemplate(html, vars);
+
+  const { messageId } = await sendEmail({
+    to,
+    subject: finalSubject,
+    html: finalHtml,
+    leadId,
+    owner,
+    campaignId,
+  });
 
   await EmailEvent.create({
     owner,
     lead: leadId || undefined,
     campaign: campaignId || undefined,
     type: "sent",
-    subject,
+    subject: finalSubject,
     messageId,
   });
 

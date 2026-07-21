@@ -82,7 +82,10 @@ export default function ComposeModal({ lead, onClose, onSent }) {
             </div>
 
             <p className="import__hint">
-              An unsubscribe link is added automatically to every email.
+              Tags <code>{"{{firstName}}"}</code> <code>{"{{company}}"}</code>{" "}
+              <code>{"{{website}}"}</code> are replaced when sending. Your
+              company name, postal address and an unsubscribe link are added
+              automatically.
             </p>
 
             {error && <span className="modal__error">{error}</span>}

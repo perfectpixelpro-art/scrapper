@@ -1,20 +1,49 @@
 import { getTransporter } from "./transporter.js";
 import { injectTracking } from "../tracking/inject.js";
+import { makeTrackToken, trackingBase } from "../tracking/token.js";
 
-const APP_URL = process.env.APP_URL || "http://localhost:5173";
+// Signed, self-contained unsubscribe URL → GET/POST /u/:token on this API.
+// The token carries owner + lead + campaign + the recipient address so the
+// endpoint can suppress it without any lookup.
+function unsubscribeUrlFor({ owner, leadId, campaignId, to }) {
+  const token = makeTrackToken({
+    o: String(owner),
+    l: leadId ? String(leadId) : "",
+    c: campaignId ? String(campaignId) : "",
+    e: String(to).toLowerCase(),
+  });
+  return `${trackingBase()}/u/${token}`;
+}
 
-// Every cold-outreach email MUST carry an unsubscribe mechanism
-// (CAN-SPAM + SES policy). We append a footer link and the
-// List-Unsubscribe header for one-click unsubscribe in inbox clients.
-function withUnsubscribe(html, leadId) {
-  const url = `${APP_URL}/unsubscribe?lead=${encodeURIComponent(leadId || "")}`;
-  const footer = `
+// CAN-SPAM requires every commercial email to identify the sender and
+// include a valid physical postal address, alongside a working opt-out.
+function complianceFooter(url) {
+  const name = process.env.COMPANY_NAME || "";
+  const address = process.env.COMPANY_ADDRESS || "";
+
+  if (!name || !address) {
+    console.warn(
+      "[mail] COMPANY_NAME / COMPANY_ADDRESS not set — emails are missing the " +
+        "physical address required by CAN-SPAM."
+    );
+  }
+
+  const identity = [
+    name ? `<strong style="color:#666">${name}</strong>` : "",
+    address,
+  ]
+    .filter(Boolean)
+    .join("<br/>");
+
+  return `
     <hr style="border:none;border-top:1px solid #eee;margin:24px 0" />
+    <p style="font-size:12px;color:#888;line-height:1.6">
+      ${identity}
+    </p>
     <p style="font-size:12px;color:#888">
-      Don't want these emails?
+      You received this email because we believe our services may be relevant to your business.
       <a href="${url}" style="color:#888">Unsubscribe</a>.
     </p>`;
-  return { html: `${html}${footer}`, unsubscribeUrl: url };
 }
 
 // Low-level send. Returns { messageId }.
@@ -23,21 +52,24 @@ export async function sendEmail({ to, subject, html, leadId, owner, campaignId }
   const from = process.env.MAIL_FROM;
   if (!from) throw new Error("MAIL_FROM is not set");
 
-  const { html: withUnsub, unsubscribeUrl } = withUnsubscribe(html, leadId);
-  // Add open pixel + click-wrapped links when we have an owner to attribute to.
-  const body = owner
-    ? injectTracking(withUnsub, { owner, leadId, campaignId })
-    : withUnsub;
+  // Track first, so the unsubscribe link is NOT rewritten through the
+  // click-redirect (it must stay a direct, one-click URL).
+  let body = owner ? injectTracking(html, { owner, leadId, campaignId }) : html;
+
+  const headers = {};
+  if (owner) {
+    const url = unsubscribeUrlFor({ owner, leadId, campaignId, to });
+    body += complianceFooter(url);
+    headers["List-Unsubscribe"] = `<${url}>`;
+    headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click";
+  }
 
   const info = await getTransporter().sendMail({
     from,
     to,
     subject,
     html: body,
-    headers: {
-      "List-Unsubscribe": `<${unsubscribeUrl}>`,
-      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-    },
+    headers,
   });
 
   return { messageId: info.messageId };

@@ -9,6 +9,7 @@ import sendRoutes from "./routes/send.js";
 import scrapeRoutes from "./routes/scrape.js";
 import verifyRoutes from "./routes/verify.js";
 import trackRoutes from "./routes/track.js";
+import unsubscribeRoutes from "./routes/unsubscribe.js";
 import campaignRoutes from "./routes/campaigns.js";
 import { sesWebhook } from "./controllers/webhookController.js";
 import { notFound, errorHandler } from "./middleware/error.js";
@@ -37,6 +38,8 @@ export function createApp() {
 
   // Public tracking (open pixel / click redirect) — no auth.
   app.use("/t", trackRoutes);
+  // Public unsubscribe (footer link + RFC 8058 one-click POST) — no auth.
+  app.use("/u", express.urlencoded({ extended: false }), unsubscribeRoutes);
   // SES→SNS webhook — SNS may send text/plain, so parse as text here.
   app.post("/webhooks/ses", express.text({ type: "*/*" }), sesWebhook);
 

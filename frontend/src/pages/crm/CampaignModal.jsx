@@ -79,6 +79,13 @@ export default function CampaignModal({ onClose, onSaved }) {
             </div>
           </div>
 
+          <p className="import__hint">
+            Personalize with tags:{" "}
+            <code>{"{{firstName}}"}</code> <code>{"{{name}}"}</code>{" "}
+            <code>{"{{company}}"}</code> <code>{"{{website}}"}</code> — they're
+            replaced per lead when the email sends.
+          </p>
+
           <div className="steps">
             {steps.map((s, i) => (
               <div className="step" key={i}>

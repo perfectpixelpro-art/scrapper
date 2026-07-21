@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "../../lib/api";
 import ImportModal from "./ImportModal";
 import ComposeModal from "./ComposeModal";
+import ActivityModal from "./ActivityModal";
 
 const TAG_FILTERS = ["all", "hot", "medium", "cold"];
 const EMPTY_FORM = { name: "", email: "", phone: "", website: "", tag: "cold" };
@@ -20,6 +21,7 @@ export default function Leads() {
   const [showAdd, setShowAdd] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [composeLead, setComposeLead] = useState(null);
+  const [activityLead, setActivityLead] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -188,7 +190,15 @@ export default function Leads() {
                     aria-label={`Select ${l.name}`}
                   />
                 </td>
-                <td className="crm__cell-name">{l.name}</td>
+                <td className="crm__cell-name">
+                  <button
+                    className="crm__cell-link"
+                    onClick={() => setActivityLead(l)}
+                    title="View activity"
+                  >
+                    {l.name}
+                  </button>
+                </td>
                 <td className="crm__cell-muted">{l.email}</td>
                 <td className="crm__cell-muted">{l.phone || "—"}</td>
                 <td className="crm__cell-muted">{l.website || "—"}</td>
@@ -263,6 +273,13 @@ export default function Leads() {
           lead={composeLead}
           onClose={() => setComposeLead(null)}
           onSent={load}
+        />
+      )}
+
+      {activityLead && (
+        <ActivityModal
+          lead={activityLead}
+          onClose={() => setActivityLead(null)}
         />
       )}
 
