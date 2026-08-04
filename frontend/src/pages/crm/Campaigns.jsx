@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../../lib/api";
 import CampaignModal from "./CampaignModal";
+import CampaignDetailModal from "./CampaignDetailModal";
 
 const STATUS_TONE = { active: "hot", paused: "medium", draft: "cold", done: "cold" };
 
@@ -12,6 +13,7 @@ function pct(part, whole) {
 export default function Campaigns() {
   const [items, setItems] = useState([]);
   const [showNew, setShowNew] = useState(false);
+  const [detail, setDetail] = useState(null);
   const [msg, setMsg] = useState("");
 
   async function load() {
@@ -81,19 +83,25 @@ export default function Campaigns() {
       <section className="cards">
         {items.map((c) => (
           <div key={c.id} className="card">
-            <div className="card__head">
-              <h3 className="card__title">{c.name}</h3>
-              <span className={`tag tag--${STATUS_TONE[c.status]}`}>{c.status}</span>
-            </div>
-            <p className="card__meta">
-              {c.steps.length}-step · audience: {c.targetTag} · {c.enrolled} enrolled
-              {c.activeEnrollments ? ` (${c.activeEnrollments} active)` : ""} · {c.rateLimitPerHour}/hr
-            </p>
-            <div className="metrics">
-              <Metric label="Sent" value={c.stats?.sent || 0} />
-              <Metric label="Opened" value={pct(c.stats?.open, c.stats?.sent)} />
-              <Metric label="Clicked" value={pct(c.stats?.click, c.stats?.sent)} />
-              <Metric label="Bounced" value={pct(c.stats?.bounce, c.stats?.sent)} />
+            <div
+              className="card__clickable"
+              onClick={() => setDetail(c)}
+              title="View recipients"
+            >
+              <div className="card__head">
+                <h3 className="card__title">{c.name}</h3>
+                <span className={`tag tag--${STATUS_TONE[c.status]}`}>{c.status}</span>
+              </div>
+              <p className="card__meta">
+                {c.steps.length}-step · audience: {c.targetTag} · {c.enrolled} enrolled
+                {c.activeEnrollments ? ` (${c.activeEnrollments} active)` : ""} · {c.rateLimitPerHour}/hr
+              </p>
+              <div className="metrics">
+                <Metric label="Sent" value={c.stats?.sent || 0} />
+                <Metric label="Opened" value={pct(c.stats?.open, c.stats?.sent)} />
+                <Metric label="Clicked" value={pct(c.stats?.click, c.stats?.sent)} />
+                <Metric label="Bounced" value={pct(c.stats?.bounce, c.stats?.sent)} />
+              </div>
             </div>
             <div className="card__actions">
               {c.status === "active" ? (
@@ -114,6 +122,10 @@ export default function Campaigns() {
 
       {showNew && (
         <CampaignModal onClose={() => setShowNew(false)} onSaved={load} />
+      )}
+
+      {detail && (
+        <CampaignDetailModal campaign={detail} onClose={() => setDetail(null)} />
       )}
     </>
   );

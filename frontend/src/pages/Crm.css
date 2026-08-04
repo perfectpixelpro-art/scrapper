@@ -1020,3 +1020,18 @@
   padding-top: 0;
   margin-bottom: 0;
 }
+
+/* ---- Campaign detail ---- */
+.card__clickable { cursor: pointer; }
+.card__clickable:hover .card__title { color: var(--color-border-focus); }
+
+.camp__recipients {
+  max-height: 380px;
+  overflow-y: auto;
+}
+
+.camp__email {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-regular);
+}

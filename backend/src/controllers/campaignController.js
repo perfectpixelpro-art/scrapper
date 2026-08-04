@@ -122,6 +122,55 @@ export const pauseCampaign = asyncHandler(async (req, res) => {
   res.json(c);
 });
 
+// GET /api/campaigns/:id/recipients
+// Per-lead breakdown for one campaign: every enrolled lead with the timestamps
+// of their sent / open / click / bounce events.
+export const campaignRecipients = asyncHandler(async (req, res) => {
+  const campaign = await Campaign.findOne({ _id: req.params.id, owner: req.user.id });
+  if (!campaign) return res.status(404).json({ error: "Campaign not found" });
+
+  const enrollments = await Enrollment.find({
+    owner: req.user._id,
+    campaign: campaign._id,
+  })
+    .populate("lead", "name email")
+    .sort({ createdAt: -1 })
+    .lean();
+
+  const events = await EmailEvent.find({
+    owner: req.user._id,
+    campaign: campaign._id,
+  })
+    .select("lead type createdAt meta")
+    .lean();
+
+  // Collapse events per lead → first timestamp seen for each type.
+  const byLead = {};
+  for (const ev of events) {
+    const key = String(ev.lead);
+    const slot = (byLead[key] = byLead[key] || {});
+    if (!slot[ev.type]) slot[ev.type] = { at: ev.createdAt, meta: ev.meta };
+  }
+
+  const items = enrollments.map((e) => {
+    const key = String(e.lead?._id || e.lead);
+    const ev = byLead[key] || {};
+    return {
+      leadId: key,
+      name: e.lead?.name || e.email,
+      email: e.email,
+      enrollmentStatus: e.status,
+      sentAt: ev.sent?.at || null,
+      openAt: ev.open?.at || null,
+      clickAt: ev.click?.at || null,
+      bounceAt: ev.bounce?.at || null,
+      failedAt: ev.failed?.at || null,
+    };
+  });
+
+  res.json({ items });
+});
+
 // DELETE /api/campaigns/:id
 export const deleteCampaign = asyncHandler(async (req, res) => {
   const c = await Campaign.findOneAndDelete({ _id: req.params.id, owner: req.user.id });

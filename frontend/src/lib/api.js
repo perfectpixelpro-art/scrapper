@@ -84,4 +84,5 @@ export const api = {
   launchCampaign: (id) => request(`/api/campaigns/${id}/launch`, { method: "POST" }),
   pauseCampaign: (id) => request(`/api/campaigns/${id}/pause`, { method: "POST" }),
   deleteCampaign: (id) => request(`/api/campaigns/${id}`, { method: "DELETE" }),
+  campaignRecipients: (id) => request(`/api/campaigns/${id}/recipients`),
 };
