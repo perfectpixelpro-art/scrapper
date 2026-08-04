@@ -24,7 +24,7 @@ if (password.length < 8) {
   process.exit(1);
 }
 
-await connectDB();
+await connectDB(process.env.MONGO_URI);
 
 const lower = email.toLowerCase();
 let user = await User.findOne({ email: lower });
