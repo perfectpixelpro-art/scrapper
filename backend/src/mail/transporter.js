@@ -1,20 +1,21 @@
 import nodemailer from "nodemailer";
 
-// Nodemailer transport → Amazon SES over SMTP.
-// Credentials come from SES → SMTP settings (see .env).
+// Nodemailer transport over generic SMTP — provider-agnostic (Brevo, Mailgun,
+// SES, etc). Credentials come from the SMTP_* env vars. The legacy SES_* names
+// are still read as a fallback so older .env files keep working.
 let transporter = null;
 
 export function getTransporter() {
   if (transporter) return transporter;
 
-  const host = process.env.SES_SMTP_HOST;
-  const port = Number(process.env.SES_SMTP_PORT || 587);
-  const user = process.env.SES_SMTP_USER;
-  const pass = process.env.SES_SMTP_PASS;
+  const host = process.env.SMTP_HOST || process.env.SES_SMTP_HOST;
+  const port = Number(process.env.SMTP_PORT || process.env.SES_SMTP_PORT || 587);
+  const user = process.env.SMTP_USER || process.env.SES_SMTP_USER;
+  const pass = process.env.SMTP_PASS || process.env.SES_SMTP_PASS;
 
   if (!host || !user || !pass) {
     throw new Error(
-      "SES SMTP not configured — set SES_SMTP_HOST/USER/PASS in .env"
+      "SMTP not configured — set SMTP_HOST/USER/PASS in .env"
     );
   }
 
