@@ -64,8 +64,12 @@ export async function sendEmail({ to, subject, html, leadId, owner, campaignId }
     headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click";
   }
 
+  // Recipients reply here instead of the (unmonitored) From address.
+  const replyTo = process.env.REPLY_TO;
+
   const info = await getTransporter().sendMail({
     from,
+    ...(replyTo ? { replyTo } : {}),
     to,
     subject,
     html: body,
